@@ -152,7 +152,7 @@ export function fillTranslationNoticePlaceholders(text: string, data: Translatio
   const visualisationSystem = data.visualisationSystem?.trim() || DEFAULT_VISUALISATION_SYSTEM;
   const targetLanguageNamePl = data.targetLanguageNamePl?.trim() || "angielski";
 
-  return text
+  return removeTranslationSystemLines(text)
     .replaceAll("{reviewedBy}", reviewedBy)
     .replaceAll("{generatedAt}", data.generatedAt)
     .replaceAll("{visualisationSystem}", visualisationSystem)
@@ -179,16 +179,18 @@ function isNoticeLanguage(language: string): language is LanguageCode {
 }
 
 function createFooterNotice(config: TranslationNoticeConfig) {
-  const approvalLine = config.translationNotice
-    .split("\n")
-    .find((line) => line.includes("{reviewedBy}"))
-    ?.trim();
-  if (!approvalLine) return config.footerNotice;
-
   const sentences = config.footerNotice.match(/[^.!?]+[.!?]+/g)?.map((sentence) => sentence.trim()) ?? [];
+  const reviewerLine = "Osoba weryfikująca: {reviewedBy}.";
   if (sentences.length < 2) {
-    return `${config.footerNotice.trim()} ${approvalLine}.`;
+    return `${config.footerNotice.trim()} ${reviewerLine}`;
   }
 
-  return [sentences[0], `${approvalLine}.`, ...sentences.slice(2)].join(" ");
+  return [sentences[0], reviewerLine, ...sentences.slice(2)].join(" ");
+}
+
+function removeTranslationSystemLines(text: string) {
+  return text
+    .split("\n")
+    .filter((line) => !line.includes("{visualisationSystem}"))
+    .join("\n");
 }

@@ -19,11 +19,13 @@ export function TranslatorWorkspace({ uiLanguage = "pl" }: TranslatorWorkspacePr
     status,
     messages,
     currentLanguage,
+    reviewerName,
     bilingual,
     cachedLanguages,
     previewPdfUrl,
     isPreparingPreview,
     setCurrentLanguage,
+    setReviewerName,
     setBilingual,
     upload,
     loadSample,
@@ -71,12 +73,14 @@ export function TranslatorWorkspace({ uiLanguage = "pl" }: TranslatorWorkspacePr
         <WorkspaceInvoiceView
           invoice={invoice}
           currentLanguage={currentLanguage}
+          reviewerName={reviewerName}
           cachedLanguages={cachedLanguages}
           bilingual={bilingual}
           status={status}
           previewPdfUrl={previewPdfUrl}
           isPreparingPreview={isPreparingPreview}
           onSelectLanguage={setCurrentLanguage}
+          onSelectReviewer={setReviewerName}
           onToggleBilingual={setBilingual}
           onDownloadPdf={downloadPdf}
           onNewInvoice={reset}

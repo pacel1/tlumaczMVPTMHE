@@ -7,17 +7,27 @@ export type WorkspaceLanguageCode = LanguageCode | "pl";
 
 export type WorkflowStatus = "idle" | "uploading" | "translating" | "generating-pdf";
 
+export const REVIEWERS = [
+  "Tomasz Bujnowski",
+  "Emilia Grudzińska",
+  "Wielądek Agnieszka"
+] as const;
+
+export type ReviewerName = (typeof REVIEWERS)[number];
+
 export interface UseTranslatorWorkflowResult {
   invoice: Invoice | null;
   invoiceId: string | null;
   status: WorkflowStatus;
   messages: string[];
   currentLanguage: WorkspaceLanguageCode;
+  reviewerName: ReviewerName;
   bilingual: boolean;
   cachedLanguages: Set<LanguageCode>;
   previewPdfUrl: string | null;
   isPreparingPreview: boolean;
   setCurrentLanguage(lang: WorkspaceLanguageCode): void;
+  setReviewerName(name: ReviewerName): void;
   setBilingual(value: boolean): void;
   upload(file: File): Promise<void>;
   loadSample(): Promise<void>;
@@ -48,6 +58,7 @@ type TranslatePayload = {
  */
 const DEFAULT_LANGUAGE: WorkspaceLanguageCode = "pl";
 const DEFAULT_BILINGUAL = false;
+const DEFAULT_REVIEWER: ReviewerName = REVIEWERS[0];
 
 export function useTranslatorWorkflow(): UseTranslatorWorkflowResult {
   const [invoice, setInvoice] = useState<Invoice | null>(null);
@@ -56,6 +67,7 @@ export function useTranslatorWorkflow(): UseTranslatorWorkflowResult {
   const [status, setStatus] = useState<WorkflowStatus>("idle");
   const [messages, setMessages] = useState<string[]>([]);
   const [currentLanguage, setCurrentLanguageState] = useState<WorkspaceLanguageCode>(DEFAULT_LANGUAGE);
+  const [reviewerName, setReviewerName] = useState<ReviewerName>(DEFAULT_REVIEWER);
   const [bilingual, setBilingualState] = useState(DEFAULT_BILINGUAL);
   const [cachedLanguages, setCachedLanguages] = useState<Set<LanguageCode>>(new Set());
   const [previewPdfUrl, setPreviewPdfUrl] = useState<string | null>(null);
@@ -91,7 +103,8 @@ export function useTranslatorWorkflow(): UseTranslatorWorkflowResult {
         language: currentLanguage,
         bilingual: currentLanguage !== "pl" && bilingual,
         translated: currentLanguage !== "pl",
-        preview: true
+        preview: true,
+        reviewedBy: reviewerName
       }),
       signal: controller.signal
     })
@@ -120,7 +133,7 @@ export function useTranslatorWorkflow(): UseTranslatorWorkflowResult {
       controller.abort();
       if (nextUrl) URL.revokeObjectURL(nextUrl);
     };
-  }, [invoiceId, invoice, currentLanguage, bilingual, cachedLanguages]);
+  }, [invoiceId, invoice, currentLanguage, bilingual, cachedLanguages, reviewerName]);
 
   const setCurrentLanguage = useCallback((lang: WorkspaceLanguageCode) => {
     setCurrentLanguageState(lang);
@@ -231,7 +244,8 @@ export function useTranslatorWorkflow(): UseTranslatorWorkflowResult {
           sourceXml: invoice.sourceXml,
           language: currentLanguage,
           bilingual: currentLanguage !== "pl" && bilingual,
-          translated: currentLanguage !== "pl"
+          translated: currentLanguage !== "pl",
+          reviewedBy: reviewerName
         })
       });
       if (!res.ok) {
@@ -259,6 +273,7 @@ export function useTranslatorWorkflow(): UseTranslatorWorkflowResult {
     setMessages([]);
     setStatus("idle");
     setCurrentLanguageState(DEFAULT_LANGUAGE);
+    setReviewerName(DEFAULT_REVIEWER);
     setBilingualState(DEFAULT_BILINGUAL);
     setCachedLanguages(new Set());
   }
@@ -269,11 +284,13 @@ export function useTranslatorWorkflow(): UseTranslatorWorkflowResult {
     status,
     messages,
     currentLanguage,
+    reviewerName,
     bilingual,
     cachedLanguages,
     previewPdfUrl,
     isPreparingPreview,
     setCurrentLanguage,
+    setReviewerName,
     setBilingual,
     upload,
     loadSample,

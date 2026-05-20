@@ -6,17 +6,19 @@ import { InvoicePreview } from "@/components/invoice-preview";
 import { WorkspaceToolbar } from "./workspace-toolbar";
 import type { LanguageOption } from "./language-pills";
 import type { Invoice, LanguageCode } from "@/types/invoice";
-import type { WorkflowStatus, WorkspaceLanguageCode } from "./use-translator-workflow";
+import type { ReviewerName, WorkflowStatus, WorkspaceLanguageCode } from "./use-translator-workflow";
 
 export interface WorkspaceInvoiceViewProps {
   invoice: Invoice;
   currentLanguage: WorkspaceLanguageCode;
+  reviewerName: ReviewerName;
   cachedLanguages: Set<LanguageCode>;
   bilingual: boolean;
   status: WorkflowStatus;
   previewPdfUrl: string | null;
   isPreparingPreview: boolean;
   onSelectLanguage(code: WorkspaceLanguageCode): void;
+  onSelectReviewer(name: ReviewerName): void;
   onToggleBilingual(value: boolean): void;
   onDownloadPdf(): void;
   onNewInvoice(): void;
@@ -52,10 +54,12 @@ export function WorkspaceInvoiceView(props: WorkspaceInvoiceViewProps) {
       />
       <WorkspaceToolbar
         currentLanguage={props.currentLanguage}
+        reviewerName={props.reviewerName}
         cachedLanguages={props.cachedLanguages}
         bilingual={props.bilingual}
         status={props.status}
         onSelectLanguage={props.onSelectLanguage}
+        onSelectReviewer={props.onSelectReviewer}
         onToggleBilingual={props.onToggleBilingual}
         onDownloadPdf={props.onDownloadPdf}
         onNewInvoice={props.onNewInvoice}

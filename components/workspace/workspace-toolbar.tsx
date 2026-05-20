@@ -4,14 +4,16 @@ import { Download, Loader2, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { LanguagePills, type LanguageOption } from "./language-pills";
 import type { LanguageCode } from "@/types/invoice";
-import type { WorkflowStatus, WorkspaceLanguageCode } from "./use-translator-workflow";
+import { REVIEWERS, type ReviewerName, type WorkflowStatus, type WorkspaceLanguageCode } from "./use-translator-workflow";
 
 export interface WorkspaceToolbarProps {
   currentLanguage: WorkspaceLanguageCode;
+  reviewerName: ReviewerName;
   cachedLanguages: Set<LanguageCode>;
   bilingual: boolean;
   status: WorkflowStatus;
   onSelectLanguage(code: WorkspaceLanguageCode): void;
+  onSelectReviewer(name: ReviewerName): void;
   onToggleBilingual(value: boolean): void;
   onDownloadPdf(): void;
   onNewInvoice(): void;
@@ -26,10 +28,12 @@ export interface WorkspaceToolbarProps {
 
 export function WorkspaceToolbar({
   currentLanguage,
+  reviewerName,
   cachedLanguages,
   bilingual,
   status,
   onSelectLanguage,
+  onSelectReviewer,
   onToggleBilingual,
   onDownloadPdf,
   onNewInvoice,
@@ -62,6 +66,20 @@ export function WorkspaceToolbar({
           allLanguageOptions={languageOptions}
         />
         <div className="flex flex-wrap items-center gap-3">
+          <label className="flex h-9 items-center gap-2 rounded-md border border-slate-200 bg-white px-3 text-sm font-medium text-slate-800">
+            <span className="text-slate-500">Osoba weryfikująca</span>
+            <select
+              value={reviewerName}
+              onChange={(event) => onSelectReviewer(event.target.value as ReviewerName)}
+              className="bg-transparent font-semibold text-slate-950 outline-none"
+            >
+              {REVIEWERS.map((reviewer) => (
+                <option key={reviewer} value={reviewer}>
+                  {reviewer}
+                </option>
+              ))}
+            </select>
+          </label>
           <label className="flex h-9 items-center gap-2 rounded-md border border-cyan-200 bg-cyan-50 px-3 text-sm font-medium text-cyan-900">
             <input
               type="checkbox"
