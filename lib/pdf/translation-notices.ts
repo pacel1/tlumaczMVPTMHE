@@ -52,6 +52,59 @@ const POLISH_LANGUAGE_NAMES: Record<LanguageCode, string> = {
   el: "grecki"
 };
 
+const REVIEWER_LINE_BY_LANGUAGE: Record<LanguageCode, string> = {
+  en: "Reviewer: {reviewedBy}.",
+  de: "Prüfende Person: {reviewedBy}.",
+  fr: "Personne vérificatrice : {reviewedBy}.",
+  es: "Persona verificadora: {reviewedBy}.",
+  it: "Persona verificatrice: {reviewedBy}.",
+  nl: "Verificerende persoon: {reviewedBy}.",
+  pt: "Pessoa verificadora: {reviewedBy}.",
+  cs: "Ověřující osoba: {reviewedBy}.",
+  sk: "Overujúca osoba: {reviewedBy}.",
+  hu: "Ellenőrző személy: {reviewedBy}.",
+  ro: "Persoană verificatoare: {reviewedBy}.",
+  bg: "Проверяващо лице: {reviewedBy}.",
+  hr: "Osoba koja provjerava: {reviewedBy}.",
+  sl: "Oseba, ki je preverila: {reviewedBy}.",
+  lt: "Tikrinantis asmuo: {reviewedBy}.",
+  lv: "Pārbaudītājs: {reviewedBy}.",
+  et: "Kontrollinud isik: {reviewedBy}.",
+  da: "Kontrollør: {reviewedBy}.",
+  sv: "Granskare: {reviewedBy}.",
+  fi: "Tarkastaja: {reviewedBy}.",
+  no: "Kontrollør: {reviewedBy}.",
+  el: "Ελεγκτής: {reviewedBy}."
+};
+
+const TRANSLATION_METHOD_LINE_BY_LANGUAGE: Record<LanguageCode, string> = {
+  en: "Translation method: automatic translation reviewed by {reviewedBy}",
+  de: "Übersetzungsmethode: automatische Übersetzung, geprüft durch {reviewedBy}",
+  fr: "Méthode de traduction : traduction automatique vérifiée par {reviewedBy}",
+  es: "Método de traducción: traducción automática verificada por {reviewedBy}",
+  it: "Metodo di traduzione: traduzione automatica verificata da {reviewedBy}",
+  nl: "Vertaalmethode: automatische vertaling gecontroleerd door {reviewedBy}",
+  pt: "Método de tradução: tradução automática verificada por {reviewedBy}",
+  cs: "Metoda překladu: automatický překlad ověřený osobou {reviewedBy}",
+  sk: "Metóda prekladu: automatický preklad overený osobou {reviewedBy}",
+  hu: "Fordítás módja: automatikus fordítás, amelyet {reviewedBy} ellenőrzött",
+  ro: "Metodă de traducere: traducere automată verificată de {reviewedBy}",
+  bg: "Метод на превод: автоматичен превод, проверен от {reviewedBy}",
+  hr: "Metoda prijevoda: automatski prijevod koji je provjerio/la {reviewedBy}",
+  sl: "Način prevoda: samodejni prevod, ki ga je preveril/a {reviewedBy}",
+  lt: "Vertimo metodas: automatinis vertimas, patikrintas {reviewedBy}",
+  lv: "Tulkošanas metode: automātisks tulkojums, ko pārbaudīja {reviewedBy}",
+  et: "Tõlkemeetod: automaattõlge, mille kontrollis {reviewedBy}",
+  da: "Oversættelsesmetode: automatisk oversættelse gennemgået af {reviewedBy}",
+  sv: "Översättningsmetod: automatisk översättning granskad av {reviewedBy}",
+  fi: "Käännösmenetelmä: automaattinen käännös, jonka tarkisti {reviewedBy}",
+  no: "Oversettelsesmetode: automatisk oversettelse gjennomgått av {reviewedBy}",
+  el: "Μέθοδος μετάφρασης: αυτόματη μετάφραση ελεγμένη από {reviewedBy}"
+};
+
+const POLISH_TRANSLATION_METHOD_LINE =
+  "Metoda tłumaczenia: tłumaczenie automatyczne zweryfikowane przez {reviewedBy}";
+
 export const TRANSLATION_NOTICE_BY_LANGUAGE = {
   "en": {
     "translationNotice": "Translation notice\n\nThis document has been generated as an auxiliary English translation of the visual representation of a structured invoice issued in the Polish National e-Invoicing System (KSeF). The translation is intended solely to help the recipient understand the invoice content.\n\nThe original and legally binding invoice is the structured XML invoice available in KSeF. This translated document does not constitute a separate invoice, duplicate invoice, certified translation or independent accounting document.\n\nReviewed and approved by: {reviewedBy}\nGenerated on: {generatedAt}\nSource: KSeF structured invoice data\nVisualisation system: {visualisationSystem}\nLanguage: English\nTranslation method: automatic translation reviewed by user",
@@ -166,11 +219,17 @@ export function createTranslationNotices(language: string, data: TranslationNoti
     ...data,
     targetLanguageNamePl: POLISH_LANGUAGE_NAMES[noticeLanguage]
   };
-  const targetNotice = fillTranslationNoticePlaceholders(config.translationNotice, placeholderData);
-  const polishNotice = fillTranslationNoticePlaceholders(POLISH_TRANSLATION_NOTICE, placeholderData);
+  const targetNotice = fillTranslationNoticePlaceholders(
+    withTranslationMethodLine(config.translationNotice, TRANSLATION_METHOD_LINE_BY_LANGUAGE[noticeLanguage]),
+    placeholderData
+  );
+  const polishNotice = fillTranslationNoticePlaceholders(
+    withTranslationMethodLine(POLISH_TRANSLATION_NOTICE, POLISH_TRANSLATION_METHOD_LINE),
+    placeholderData
+  );
   return {
     translationNotice: `${targetNotice}\n\n${polishNotice}`,
-    footerNotice: fillTranslationNoticePlaceholders(createFooterNotice(config), placeholderData)
+    footerNotice: fillTranslationNoticePlaceholders(createFooterNotice(config, noticeLanguage), placeholderData)
   };
 }
 
@@ -178,9 +237,9 @@ function isNoticeLanguage(language: string): language is LanguageCode {
   return language in TRANSLATION_NOTICE_BY_LANGUAGE;
 }
 
-function createFooterNotice(config: TranslationNoticeConfig) {
+function createFooterNotice(config: TranslationNoticeConfig, language: LanguageCode) {
   const sentences = config.footerNotice.match(/[^.!?]+[.!?]+/g)?.map((sentence) => sentence.trim()) ?? [];
-  const reviewerLine = "Osoba weryfikująca: {reviewedBy}.";
+  const reviewerLine = REVIEWER_LINE_BY_LANGUAGE[language];
   if (sentences.length < 2) {
     return `${config.footerNotice.trim()} ${reviewerLine}`;
   }
@@ -193,4 +252,61 @@ function removeTranslationSystemLines(text: string) {
     .split("\n")
     .filter((line) => !line.includes("{visualisationSystem}"))
     .join("\n");
+}
+
+function withTranslationMethodLine(text: string, methodLine: string) {
+  return [
+    ...removeTranslationMethodLines(text),
+    methodLine
+  ].join("\n");
+}
+
+function removeTranslationMethodLines(text: string) {
+  return text
+    .split("\n")
+    .filter((line) => !isTranslationMethodLine(line))
+    .map((line) => line.trimEnd());
+}
+
+function isTranslationMethodLine(line: string) {
+  return [
+    "Translation method:",
+    "Metoda tłumaczenia:",
+    "Metoda tĹ‚umaczenia:",
+    "Übersetzungsmethode:",
+    "Ăśbersetzungsmethode:",
+    "Méthode de traduction",
+    "MĂ©thode de traduction",
+    "Método de traducción",
+    "MĂ©todo de traducciĂłn",
+    "Metodo di traduzione:",
+    "Vertaalmethode:",
+    "Método de tradução",
+    "MĂ©todo de traduĂ§ĂŁo",
+    "Metoda překladu:",
+    "Metoda pĹ™ekladu:",
+    "Metóda prekladu:",
+    "MetĂłda prekladu:",
+    "Fordítás módja:",
+    "FordĂ­tĂˇs mĂłdja:",
+    "Metodă de traducere:",
+    "MetodÄ de traducere:",
+    "Метод на превод:",
+    "Metoda prijevoda:",
+    "Način prevoda:",
+    "NaÄŤin prevoda:",
+    "Vertimo metodas:",
+    "Tulkošanas metode:",
+    "TulkoĹˇanas metode:",
+    "Tõlkemeetod:",
+    "TĂµlkemeetod:",
+    "Oversættelsesmetode:",
+    "OversĂ¦ttelsesmetode:",
+    "Översättningsmetod:",
+    "Ă–versĂ¤ttningsmetod:",
+    "Käännösmenetelmä:",
+    "KĂ¤Ă¤nnĂ¶smenetelmĂ¤:",
+    "Oversettelsesmetode:",
+    "Μέθοδος μετάφρασης:"
+  ].some((prefix) => line.trimStart().startsWith(prefix));
 }

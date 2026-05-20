@@ -10,7 +10,9 @@ export type WorkflowStatus = "idle" | "uploading" | "translating" | "generating-
 export const REVIEWERS = [
   "Tomasz Bujnowski",
   "Emilia Grudzińska",
-  "Wielądek Agnieszka"
+  "Wielądek Agnieszka",
+  "Hanc Julia",
+  "Ewa Wilk"
 ] as const;
 
 export type ReviewerName = (typeof REVIEWERS)[number];
