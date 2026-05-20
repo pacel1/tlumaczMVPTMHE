@@ -1,0 +1,52 @@
+{
+  "name": "tlumacz-ksef-mvp",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Standalone MVP for translating KSeF XML/PDF invoices",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint .",
+    "postinstall": "patch-package",
+    "typecheck": "tsc --noEmit",
+    "check:mf-labels": "node scripts/check-official-mf-labels.mjs"
+  },
+  "dependencies": {
+    "@pdf-lib/fontkit": "^1.1.1",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "fast-xml-parser": "^5.3.1",
+    "i18next": "^26.1.0",
+    "lucide-react": "^0.511.0",
+    "next": "^15.3.2",
+    "openai": "^5.0.1",
+    "pdf-lib": "^1.17.1",
+    "pdf-parse": "^1.1.1",
+    "pdfmake": "^0.3.8",
+    "qrcode": "^1.5.4",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "tailwind-merge": "^3.3.0",
+    "xml-js": "^1.6.11",
+    "zod": "^3.25.28"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.19",
+    "@types/pdf-parse": "^1.1.5",
+    "@types/pdfmake": "^0.3.2",
+    "@types/qrcode": "^1.5.6",
+    "@types/react": "^19.1.4",
+    "@types/react-dom": "^19.1.5",
+    "autoprefixer": "^10.4.21",
+    "eslint": "^9.27.0",
+    "eslint-config-next": "^15.3.2",
+    "patch-package": "^8.0.1",
+    "postcss": "^8.5.6",
+    "tailwindcss": "^3.4.17",
+    "typescript": "^5.8.3"
+  },
+  "engines": {
+    "node": ">=20.19.0"
+  }
+}
