@@ -310,6 +310,7 @@ function configureOfficialTranslations(
 
   const staticTranslations = getOfficialTextOverrides(language);
   for (const [path, translatedValue] of Object.entries(staticTranslations)) {
+    if (bilingual && KSEF_HEADER_PART_PATHS.includes(path)) continue;
     const polishValue = getNestedString(polishBundle, path);
     const value = bilingual && polishValue && translatedValue !== polishValue
       ? `${translatedValue} / ${polishValue}`
@@ -317,7 +318,38 @@ function configureOfficialTranslations(
     setNestedValue(appBundle, path, value);
   }
 
+  if (bilingual) {
+    applyBilingualKsefHeader(appBundle, polishBundle, staticTranslations);
+  }
+
   i18next.addResourceBundle("app", "translation", appBundle, true, true);
+}
+
+const KSEF_HEADER_PART_PATHS = [
+  "invoice.header.ksefPart1",
+  "invoice.header.ksefPart2",
+  "invoice.header.ksefPart3"
+];
+
+// The generator renders the main title as three separately styled segments
+// ("Krajowy System " + red "e" + bold "-Faktur"), so a per-segment bilingual
+// join would interleave the languages. Put the whole translated title in the
+// first segment and keep the Polish segments intact.
+function applyBilingualKsefHeader(
+  appBundle: Record<string, unknown>,
+  polishBundle: Record<string, unknown>,
+  staticTranslations: Record<string, string>
+) {
+  const polishParts = KSEF_HEADER_PART_PATHS.map((path) => getNestedString(polishBundle, path) ?? "");
+  const translatedTitle = KSEF_HEADER_PART_PATHS.map((path) => staticTranslations[path] ?? "").join("").trim();
+  const polishTitle = polishParts.join("").trim();
+  const firstPart = translatedTitle && translatedTitle !== polishTitle
+    ? `${translatedTitle} / ${polishParts[0]}`
+    : polishParts[0];
+
+  setNestedValue(appBundle, KSEF_HEADER_PART_PATHS[0], firstPart);
+  setNestedValue(appBundle, KSEF_HEADER_PART_PATHS[1], polishParts[1]);
+  setNestedValue(appBundle, KSEF_HEADER_PART_PATHS[2], polishParts[2]);
 }
 
 function getNestedString(target: Record<string, unknown>, path: string) {
